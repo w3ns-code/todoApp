@@ -37,11 +37,18 @@ class MainActivity : AppCompatActivity() {
         recyclerTasks = findViewById(R.id.recyclerTasks)
         fabAdd = findViewById(R.id.fabAdd)
 
-        adapter = TaskAdapter(repository.fetchAllTasks())
-        recyclerTasks.layoutManager = LinearLayoutManager(this)
-        recyclerTasks.adapter = adapter
-
-        fabAdd.setOnClickListener { showAddTaskDialog() }
+        adapter = TaskAdapter(
+            tasks = repository.fetchAllTasks(),
+            onTaskChecked = { task, isChecked ->
+                val updated = task.copy(isCompleted = isChecked)
+                repository.modifyTask(updated)
+                adapter.updateTasks(repository.fetchAllTasks())
+            },
+            onTaskDeleted = { task ->
+                repository.removeByTaskId(task.taskId)
+                adapter.updateTasks(repository.fetchAllTasks())
+            }
+        )
     }
     private fun showAddTaskDialog() {
         val dialogView = layoutInflater.inflate(R.layout.create_task_dialog, null)
