@@ -2,6 +2,7 @@ package com.lawensCeide.todolist.adapter
 
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +11,8 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.lawensCeide.todolist.R
+import com.lawensCeide.todolist.model.Category
+import com.lawensCeide.todolist.model.Priority
 import com.lawensCeide.todolist.model.Task
 
 class TaskAdapter(
@@ -23,6 +26,12 @@ class TaskAdapter(
         val tvTaskName: TextView = itemView.findViewById(R.id.tvTaskName)
         val tvTaskDetails: TextView = itemView.findViewById(R.id.tvTaskDetails)
         val btnDelete: ImageButton = itemView.findViewById(R.id.btnDelete)
+
+        val viewPriority: View = itemView.findViewById(R.id.viewPriority)
+
+        val tvCategory: TextView = itemView.findViewById(R.id.tvCategory)
+
+        val tvPriority: TextView = itemView.findViewById(R.id.tvPriority)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
@@ -61,6 +70,38 @@ class TaskAdapter(
         holder.btnDelete.setOnClickListener {
             onTaskDeleted(task)
         }
+
+        val priorityColor = when (task.taskLevel) {
+            Priority.HAUTE -> "#F44336"
+            Priority.MOYENNE -> "#FF9800"
+            Priority.BASSE -> "#4CAF50"
+        }
+        holder.viewPriority.setBackgroundColor(Color.parseColor(priorityColor))
+
+        val categoryText = when (task.taskType) {
+            Category.WORK -> "Travail"
+            Category.SCHOOL -> "École"
+            Category.PERSONAL -> "Personnel"
+            Category.OTHER -> "Autre"
+        }
+        val categoryColor = when (task.taskType) {
+            Category.WORK -> "#1565C0"
+            Category.SCHOOL -> "#6A1B9A"
+            Category.PERSONAL -> "#2E7D32"
+            Category.OTHER -> "#546E7A"
+        }
+        holder.tvCategory.text = categoryText
+        (holder.tvCategory.background.mutate() as GradientDrawable)
+            .setColor(Color.parseColor(categoryColor))
+
+        val priorityText = when (task.taskLevel) {
+            Priority.HAUTE -> "Haute"
+            Priority.MOYENNE -> "Moyenne"
+            Priority.BASSE -> "Basse"
+        }
+        holder.tvPriority.text = priorityText
+        (holder.tvPriority.background.mutate() as GradientDrawable)
+            .setColor(Color.parseColor(priorityColor))
     }
 
     override fun getItemCount(): Int = tasks.size
