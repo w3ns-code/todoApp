@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.lawensCeide.todolist.adapter.TaskAdapter
 import com.lawensCeide.todolist.model.Category
@@ -124,6 +125,10 @@ class MainActivity : AppCompatActivity() {
             .setView(dialogView)
             .setPositiveButton("Ajouter") { _, _ ->
                 val name = etName.text.toString().trim()
+                if (name.isEmpty()) {
+                    Snackbar.make(recyclerTasks, "Le nom de la tâche est obligatoire", Snackbar.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
                 if (name.isNotEmpty()) {
                     val priority = when (rgPriority.checkedRadioButtonId) {
                         R.id.rbBasse -> Priority.BASSE
@@ -139,24 +144,24 @@ class MainActivity : AppCompatActivity() {
                         taskType = category
                     )
                     repository.insertTask(task)
-                    adapter.updateTasks(repository.fetchAllTasks())
+                    refreshTasks()
                 }
             }
             .setNegativeButton("Annuler", null)
             .show()
     }
     private fun setupFilters() {
-        val allChips = listOf(allFilter, workFilter, schoolFilter, personalFilter, otherFilter)
+        val filters = listOf(allFilter, workFilter, schoolFilter, personalFilter, otherFilter)
 
-        fun selectChip(selected: MaterialButton) {
-            allChips.forEach { it.setStyle(if (it == selected) "tonal" else "outlined") }
+        fun selectFilter(selected: MaterialButton) {
+            filters.forEach { it.setStyle(if (it == selected) "tonal" else "outlined") }
         }
 
-        allFilter.setOnClickListener { currentFilter = null; selectChip(allFilter); refreshTasks() }
-        workFilter.setOnClickListener { currentFilter = Category.WORK; selectChip(workFilter); refreshTasks() }
-        schoolFilter.setOnClickListener { currentFilter = Category.SCHOOL; selectChip(schoolFilter); refreshTasks() }
-        personalFilter.setOnClickListener { currentFilter = Category.PERSONAL; selectChip(personalFilter); refreshTasks() }
-        otherFilter.setOnClickListener { currentFilter = Category.OTHER; selectChip(otherFilter); refreshTasks() }
+        allFilter.setOnClickListener { currentFilter = null; selectFilter(allFilter); refreshTasks() }
+        workFilter.setOnClickListener { currentFilter = Category.WORK; selectFilter(workFilter); refreshTasks() }
+        schoolFilter.setOnClickListener { currentFilter = Category.SCHOOL; selectFilter(schoolFilter); refreshTasks() }
+        personalFilter.setOnClickListener { currentFilter = Category.PERSONAL; selectFilter(personalFilter); refreshTasks() }
+        otherFilter.setOnClickListener { currentFilter = Category.OTHER; selectFilter(otherFilter); refreshTasks() }
     }
 
     private fun refreshTasks() {
@@ -170,7 +175,16 @@ class MainActivity : AppCompatActivity() {
             tasks = tasks.filter { it.isCompleted == currentStatusFilter }
         }
 
+            tasks = tasks.sortedBy {
+                when (it.taskLevel) {
+                    Priority.HAUTE -> 0
+                    Priority.MOYENNE -> 1
+                    Priority.BASSE -> 2
+                }
+        }
+
         adapter.updateTasks(tasks)
+
     }
 
     private fun MaterialButton.setStyle(style: String) {
