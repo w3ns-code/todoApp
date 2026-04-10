@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -30,15 +31,23 @@ class MainActivity : AppCompatActivity() {
 
     private var currentFilter: Category? = null
 
-    private lateinit var chipAll: MaterialButton
+    private lateinit var allFilter: MaterialButton
 
-    private lateinit var chipWork: MaterialButton
+    private lateinit var workFilter: MaterialButton
 
-    private lateinit var chipSchool: MaterialButton
+    private lateinit var schoolFilter: MaterialButton
 
-    private lateinit var chipPersonal: MaterialButton
+    private lateinit var personalFilter: MaterialButton
 
-    private lateinit var chipOther: MaterialButton
+    private lateinit var otherFilter: MaterialButton
+
+    private var currentStatusFilter: Boolean? = null
+
+    private lateinit var filterStatusAll: MaterialButton
+
+    private lateinit var filterStatusPending: MaterialButton
+
+    private lateinit var filterStatusDone: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,29 +64,48 @@ class MainActivity : AppCompatActivity() {
 
         fabAdd = findViewById(R.id.fabAdd)
 
-        chipAll = findViewById(R.id.chipAll)
+        allFilter = findViewById(R.id.allFilter)
 
-        chipWork = findViewById(R.id.chipWork)
+        workFilter = findViewById(R.id.workFilter)
 
-        chipSchool = findViewById(R.id.chipSchool)
+        schoolFilter = findViewById(R.id.schoolFilter)
 
-        chipPersonal = findViewById(R.id.chipPersonal)
+        personalFilter = findViewById(R.id.personalFilter)
 
-        chipOther = findViewById(R.id.chipOther)
+        otherFilter = findViewById(R.id.otherFilter)
         setupFilters()
+
+
+        filterStatusAll = findViewById(R.id.filterStatusAll)
+
+        filterStatusPending = findViewById(R.id.filterStatusPending)
+
+        filterStatusDone = findViewById(R.id.filterStatusDone)
+
+        setupStatusFilters()
 
         adapter = TaskAdapter(
             tasks = repository.fetchAllTasks(),
             onTaskChecked = { task, isChecked ->
                 val updated = task.copy(isCompleted = isChecked)
                 repository.modifyTask(updated)
-                adapter.updateTasks(repository.fetchAllTasks())
+                refreshTasks()
             },
             onTaskDeleted = { task ->
                 repository.removeByTaskId(task.taskId)
-                adapter.updateTasks(repository.fetchAllTasks())
+                refreshTasks()
             }
         )
+
+        recyclerTasks.layoutManager = LinearLayoutManager(this)
+        recyclerTasks.adapter = adapter
+
+        setupFilters()
+        setupStatusFilters()
+
+        fabAdd.setOnClickListener {
+            showAddTaskDialog()
+        }
     }
     private fun showAddTaskDialog() {
         val dialogView = layoutInflater.inflate(R.layout.create_task_dialog, null)
@@ -118,25 +146,30 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
     private fun setupFilters() {
-        val allChips = listOf(chipAll, chipWork, chipSchool, chipPersonal, chipOther)
+        val allChips = listOf(allFilter, workFilter, schoolFilter, personalFilter, otherFilter)
 
         fun selectChip(selected: MaterialButton) {
             allChips.forEach { it.setStyle(if (it == selected) "tonal" else "outlined") }
         }
 
-        chipAll.setOnClickListener { currentFilter = null; selectChip(chipAll); refreshTasks() }
-        chipWork.setOnClickListener { currentFilter = Category.WORK; selectChip(chipWork); refreshTasks() }
-        chipSchool.setOnClickListener { currentFilter = Category.SCHOOL; selectChip(chipSchool); refreshTasks() }
-        chipPersonal.setOnClickListener { currentFilter = Category.PERSONAL; selectChip(chipPersonal); refreshTasks() }
-        chipOther.setOnClickListener { currentFilter = Category.OTHER; selectChip(chipOther); refreshTasks() }
+        allFilter.setOnClickListener { currentFilter = null; selectChip(allFilter); refreshTasks() }
+        workFilter.setOnClickListener { currentFilter = Category.WORK; selectChip(workFilter); refreshTasks() }
+        schoolFilter.setOnClickListener { currentFilter = Category.SCHOOL; selectChip(schoolFilter); refreshTasks() }
+        personalFilter.setOnClickListener { currentFilter = Category.PERSONAL; selectChip(personalFilter); refreshTasks() }
+        otherFilter.setOnClickListener { currentFilter = Category.OTHER; selectChip(otherFilter); refreshTasks() }
     }
 
     private fun refreshTasks() {
-        val tasks = if (currentFilter != null) {
-            repository.filterByCategory(currentFilter!!)
-        } else {
-            repository.fetchAllTasks()
+        var tasks = repository.fetchAllTasks()
+
+        if (currentFilter != null) {
+            tasks = tasks.filter { it.taskType == currentFilter }
         }
+
+        if (currentStatusFilter != null) {
+            tasks = tasks.filter { it.isCompleted == currentStatusFilter }
+        }
+
         adapter.updateTasks(tasks)
     }
 
@@ -152,6 +185,30 @@ class MainActivity : AppCompatActivity() {
             strokeColor = android.content.res.ColorStateList.valueOf(
                 android.graphics.Color.parseColor("#6200EE")
             )
+        }
+    }
+
+    private fun setupStatusFilters() {
+        val allStatusChips = listOf(filterStatusAll, filterStatusPending, filterStatusDone)
+
+        fun selectStatusChip(selected: MaterialButton) {
+            allStatusChips.forEach { it.setStyle(if (it == selected) "tonal" else "outlined") }
+        }
+
+        filterStatusAll.setOnClickListener {
+            currentStatusFilter = null
+            selectStatusChip(filterStatusAll)
+            refreshTasks()
+        }
+        filterStatusPending.setOnClickListener {
+            currentStatusFilter = false
+            selectStatusChip(filterStatusPending)
+            refreshTasks()
+        }
+        filterStatusDone.setOnClickListener {
+            currentStatusFilter = true
+            selectStatusChip(filterStatusDone)
+            refreshTasks()
         }
     }
 }
