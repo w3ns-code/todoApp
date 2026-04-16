@@ -1,3 +1,12 @@
+/**
+ * Code généré à l'aide de claude.ai
+ *
+ * Presenter de l'architecture MVP.
+ * Contient toute la logique métier : ajout avec validation,
+ * suppression, changement de statut, filtrage par catégorie
+ * et par statut, et tri par priorité. Aucune dépendance Android.
+ */
+
 package com.lawensCeide.todolist.presenter
 
 import com.lawensCeide.todolist.model.Category

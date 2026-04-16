@@ -1,3 +1,12 @@
+/**
+ * Code généré à l'aide de claude.ai
+ *
+ * Adapter du RecyclerView pour afficher les tâches.
+ * Gère l'affichage du nom, de la description, de la barre de priorité
+ * colorée, des badges catégorie/priorité, du texte barré pour les
+ * tâches terminées, et des actions cocher/supprimer.
+ */
+
 package com.lawensCeide.todolist.adapter
 
 import android.graphics.Color

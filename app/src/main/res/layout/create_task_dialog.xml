@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+
+<!--
+    Code généré à l'aide de Gemini
+
+    Layout d'un item de tâche dans le RecyclerView. Affiche une
+    MaterialCard avec une barre de priorité colorée, une checkbox,
+    le nom, la description, les badges catégorie/priorité et un
+    bouton de suppression.
+-->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

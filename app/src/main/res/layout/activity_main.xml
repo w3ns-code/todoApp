@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+
+<!--
+    Code généré à l'aide de Gemini
+
+    Layout principal de l'application. Contient le titre, les filtres
+    par catégorie et par statut, le RecyclerView pour la liste des
+    tâches, et le FloatingActionButton pour ajouter une tâche.
+-->
+
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"

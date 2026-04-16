@@ -1,4 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+    Code généré à l'aide de Gemini
+
+    Palette de couleurs de l'application. Définit les couleurs
+    principales (violet), d'accent (turquoise) et les couleurs
+    neutres utilisées dans les thèmes clair et sombre.
+    -->
+
     <style name="Base.Theme.TodoList" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/purple_light</item>
         <item name="colorPrimaryVariant">@color/purple_primary</item>

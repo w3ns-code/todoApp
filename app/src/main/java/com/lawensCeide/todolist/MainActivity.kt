@@ -1,3 +1,12 @@
+/**
+ * Code généré à l'aide de claude.ai
+ *
+ * Vue principale de l'architecture MVP. Gère uniquement l'affichage :
+ * RecyclerView, filtres par catégorie et statut, dialog d'ajout de
+ * tâche et Snackbar de feedback. Toute la logique métier est déléguée
+ * au TaskPresenter via le contrat TaskContract.
+ */
+
 package com.lawensCeide.todolist
 
 import android.os.Bundle
