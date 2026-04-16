@@ -20,34 +20,25 @@ import com.lawensCeide.todolist.model.Category
 import com.lawensCeide.todolist.model.Priority
 import com.lawensCeide.todolist.model.Task
 import com.lawensCeide.todolist.model.TaskRepository
+import com.lawensCeide.todolist.presenter.TaskContract
+import com.lawensCeide.todolist.presenter.TaskPresenter
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), TaskContract.View {
 
-    private val repository = TaskRepository()
+    private lateinit var presenter: TaskContract.Presenter
 
     private lateinit var recyclerTasks: RecyclerView
     private lateinit var fabAdd: FloatingActionButton
-
     private lateinit var adapter: TaskAdapter
 
-    private var currentFilter: Category? = null
-
     private lateinit var allFilter: MaterialButton
-
     private lateinit var workFilter: MaterialButton
-
     private lateinit var schoolFilter: MaterialButton
-
     private lateinit var personalFilter: MaterialButton
-
     private lateinit var otherFilter: MaterialButton
 
-    private var currentStatusFilter: Boolean? = null
-
     private lateinit var filterStatusAll: MaterialButton
-
     private lateinit var filterStatusPending: MaterialButton
-
     private lateinit var filterStatusDone: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,53 +52,85 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        recyclerTasks = findViewById(R.id.recyclerTasks)
+        bindViews()
+        setupRecyclerView()
+        setupCategoryFilters()
+        setupStatusFilters()
 
+        presenter = TaskPresenter(this, TaskRepository())
+
+        fabAdd.setOnClickListener { showAddTaskDialog() }
+
+        presenter.loadTasks()
+    }
+
+    private fun bindViews() {
+        recyclerTasks = findViewById(R.id.recyclerTasks)
         fabAdd = findViewById(R.id.fabAdd)
 
         allFilter = findViewById(R.id.allFilter)
-
         workFilter = findViewById(R.id.workFilter)
-
         schoolFilter = findViewById(R.id.schoolFilter)
-
         personalFilter = findViewById(R.id.personalFilter)
-
         otherFilter = findViewById(R.id.otherFilter)
-        setupFilters()
-
 
         filterStatusAll = findViewById(R.id.filterStatusAll)
-
         filterStatusPending = findViewById(R.id.filterStatusPending)
-
         filterStatusDone = findViewById(R.id.filterStatusDone)
+    }
 
-        setupStatusFilters()
-
+    private fun setupRecyclerView() {
         adapter = TaskAdapter(
-            tasks = repository.fetchAllTasks(),
+            tasks = emptyList(),
             onTaskChecked = { task, isChecked ->
-                val updated = task.copy(isCompleted = isChecked)
-                repository.modifyTask(updated)
-                refreshTasks()
+                presenter.toggleTaskStatus(task, isChecked)
             },
             onTaskDeleted = { task ->
-                repository.removeByTaskId(task.taskId)
-                refreshTasks()
+                presenter.deleteTask(task)
             }
         )
-
         recyclerTasks.layoutManager = LinearLayoutManager(this)
         recyclerTasks.adapter = adapter
-
-        setupFilters()
-        setupStatusFilters()
-
-        fabAdd.setOnClickListener {
-            showAddTaskDialog()
-        }
     }
+
+    private fun setupCategoryFilters() {
+        val filters = listOf(allFilter, workFilter, schoolFilter, personalFilter, otherFilter)
+
+        fun selectFilter(selected: MaterialButton) {
+            filters.forEach { it.setStyle(if (it == selected) "tonal" else "outlined") }
+        }
+
+        allFilter.setOnClickListener { selectFilter(allFilter); presenter.setCategoryFilter(null) }
+        workFilter.setOnClickListener { selectFilter(workFilter); presenter.setCategoryFilter(Category.WORK) }
+        schoolFilter.setOnClickListener { selectFilter(schoolFilter); presenter.setCategoryFilter(Category.SCHOOL) }
+        personalFilter.setOnClickListener { selectFilter(personalFilter); presenter.setCategoryFilter(Category.PERSONAL) }
+        otherFilter.setOnClickListener { selectFilter(otherFilter); presenter.setCategoryFilter(Category.OTHER) }
+    }
+
+    private fun setupStatusFilters() {
+        val statusFilters = listOf(filterStatusAll, filterStatusPending, filterStatusDone)
+
+        fun selectStatusFilter(selected: MaterialButton) {
+            statusFilters.forEach { it.setStyle(if (it == selected) "tonal" else "outlined") }
+        }
+
+        filterStatusAll.setOnClickListener { selectStatusFilter(filterStatusAll); presenter.setStatusFilter(null) }
+        filterStatusPending.setOnClickListener { selectStatusFilter(filterStatusPending); presenter.setStatusFilter(false) }
+        filterStatusDone.setOnClickListener { selectStatusFilter(filterStatusDone); presenter.setStatusFilter(true) }
+    }
+
+    override fun showTasks(tasks: List<Task>) {
+        adapter.updateTasks(tasks)
+    }
+
+    override fun showError(message: String) {
+        Snackbar.make(recyclerTasks, message, Snackbar.LENGTH_SHORT).show()
+    }
+
+    override fun onTaskAdded() {
+        Snackbar.make(recyclerTasks, "Tâche ajoutée !", Snackbar.LENGTH_SHORT).show()
+    }
+
     private fun showAddTaskDialog() {
         val dialogView = layoutInflater.inflate(R.layout.create_task_dialog, null)
         val etName = dialogView.findViewById<TextInputEditText>(R.id.etTaskName)
@@ -125,66 +148,18 @@ class MainActivity : AppCompatActivity() {
             .setView(dialogView)
             .setPositiveButton("Ajouter") { _, _ ->
                 val name = etName.text.toString().trim()
-                if (name.isEmpty()) {
-                    Snackbar.make(recyclerTasks, "Le nom de la tâche est obligatoire", Snackbar.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                val details = etDetails.text.toString().trim()
+                val priority = when (rgPriority.checkedRadioButtonId) {
+                    R.id.rbBasse -> Priority.BASSE
+                    R.id.rbHaute -> Priority.HAUTE
+                    else -> Priority.MOYENNE
                 }
-                if (name.isNotEmpty()) {
-                    val priority = when (rgPriority.checkedRadioButtonId) {
-                        R.id.rbBasse -> Priority.BASSE
-                        R.id.rbHaute -> Priority.HAUTE
-                        else -> Priority.MOYENNE
-                    }
-                    val category = categoryValues[spinnerCategory.selectedItemPosition]
+                val category = categoryValues[spinnerCategory.selectedItemPosition]
 
-                    val task = Task(
-                        taskName = name,
-                        taskDetails = etDetails.text.toString().trim(),
-                        taskLevel = priority,
-                        taskType = category
-                    )
-                    repository.insertTask(task)
-                    refreshTasks()
-                }
+                presenter.addTask(name, details, category, priority)
             }
             .setNegativeButton("Annuler", null)
             .show()
-    }
-    private fun setupFilters() {
-        val filters = listOf(allFilter, workFilter, schoolFilter, personalFilter, otherFilter)
-
-        fun selectFilter(selected: MaterialButton) {
-            filters.forEach { it.setStyle(if (it == selected) "tonal" else "outlined") }
-        }
-
-        allFilter.setOnClickListener { currentFilter = null; selectFilter(allFilter); refreshTasks() }
-        workFilter.setOnClickListener { currentFilter = Category.WORK; selectFilter(workFilter); refreshTasks() }
-        schoolFilter.setOnClickListener { currentFilter = Category.SCHOOL; selectFilter(schoolFilter); refreshTasks() }
-        personalFilter.setOnClickListener { currentFilter = Category.PERSONAL; selectFilter(personalFilter); refreshTasks() }
-        otherFilter.setOnClickListener { currentFilter = Category.OTHER; selectFilter(otherFilter); refreshTasks() }
-    }
-
-    private fun refreshTasks() {
-        var tasks = repository.fetchAllTasks()
-
-        if (currentFilter != null) {
-            tasks = tasks.filter { it.taskType == currentFilter }
-        }
-
-        if (currentStatusFilter != null) {
-            tasks = tasks.filter { it.isCompleted == currentStatusFilter }
-        }
-
-            tasks = tasks.sortedBy {
-                when (it.taskLevel) {
-                    Priority.HAUTE -> 0
-                    Priority.MOYENNE -> 1
-                    Priority.BASSE -> 2
-                }
-        }
-
-        adapter.updateTasks(tasks)
-
     }
 
     private fun MaterialButton.setStyle(style: String) {
@@ -199,30 +174,6 @@ class MainActivity : AppCompatActivity() {
             strokeColor = android.content.res.ColorStateList.valueOf(
                 android.graphics.Color.parseColor("#6200EE")
             )
-        }
-    }
-
-    private fun setupStatusFilters() {
-        val allStatusChips = listOf(filterStatusAll, filterStatusPending, filterStatusDone)
-
-        fun selectStatusChip(selected: MaterialButton) {
-            allStatusChips.forEach { it.setStyle(if (it == selected) "tonal" else "outlined") }
-        }
-
-        filterStatusAll.setOnClickListener {
-            currentStatusFilter = null
-            selectStatusChip(filterStatusAll)
-            refreshTasks()
-        }
-        filterStatusPending.setOnClickListener {
-            currentStatusFilter = false
-            selectStatusChip(filterStatusPending)
-            refreshTasks()
-        }
-        filterStatusDone.setOnClickListener {
-            currentStatusFilter = true
-            selectStatusChip(filterStatusDone)
-            refreshTasks()
         }
     }
 }
