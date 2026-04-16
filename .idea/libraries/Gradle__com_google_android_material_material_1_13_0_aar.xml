@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: com.google.android.material:material:1.13.0@aar" external-system-id="GRADLE">
+    <ANNOTATIONS>
+      <root url="jar://$USER_HOME$/.gradle/caches/9.2.1/transforms/ec00e0dc54ad93f4262c6fc9d162bf89/workspace/transformed/material-1.13.0/annotations.zip!/" />
+    </ANNOTATIONS>
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/9.2.1/transforms/ec00e0dc54ad93f4262c6fc9d162bf89/workspace/transformed/material-1.13.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/9.2.1/transforms/ec00e0dc54ad93f4262c6fc9d162bf89/workspace/transformed/material-1.13.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/9.2.1/transforms/ec00e0dc54ad93f4262c6fc9d162bf89/workspace/transformed/material-1.13.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
