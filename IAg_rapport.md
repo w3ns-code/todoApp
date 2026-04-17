@@ -10,7 +10,7 @@
 Deux outils d'intelligence artificielle générative ont été utilisés au cours du développement de ce projet :
 
 - **Google Gemini** — utilisé pour la génération des fichiers de layout XML et du thème visuel
-- **Claude (Anthropic)** — utilisé pour la logique métier Kotlin, l'architecture MVP, l'adapter et les tests
+- **Claude (Anthropic)** — utilisé pour la logique métier Kotlin, l'adapter et les tests
 ---
 
 ## 2. Requêtes formulées pour obtenir de l'aide
