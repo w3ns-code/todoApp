@@ -62,10 +62,11 @@ Plusieurs ajustements ont été nécessaires après la génération initiale du 
 - **Apprentissage de l'architecture MVP :** la refactorisation guidée a permis de comprendre concrètement la séparation des responsabilités, ce qui aurait été plus difficile à apprendre seul en partant de zéro.
 
 ### Points négatifs
-
+- **Code parfois trop complexe pour le besoin :** l'IAg avait tendance à proposer des solutions plus élaborées que nécessaire. Par exemple, au début il m'avait proposé *sortedWith(compareBy<Task> { it.isCompleted }.thenByDescending { ... })* qui combinait tri par statut et par priorité, alors que j'avais seulement besoin d'un simple *sortedBy* pour trier par priorité.
 - **Code non fonctionnel du premier coup :** plusieurs erreurs de compilation et de runtime ont nécessité du débogage (couleurs internes, vues mal placées, adapter non connecté). L'IAg ne teste pas le code qu'elle génère.
+- **Manque de contexte du projet :** l'IAg ne connaissait pas l'ensemble de mon code à chaque réponse. Elle me générait parfois du code qui entrait en conflit avec ce que j'avais déjà écrit, et je devais moi-même m'assurer que tout restait cohérent.
+
 
 ### Conclusion
-
 
 L'IAg s'est révélée un outil précieux pour accélérer mon développement et apprendre de nouvelles architectures, mais elle ne remplace pas ma compréhension en tant que développeur. Chaque morceau de code généré a nécessité de ma part une relecture attentive, des corrections et une adaptation au contexte de mon projet. L'IAg est un accélérateur, pas un substitut à la compétence technique.
